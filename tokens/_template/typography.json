@@ -1,0 +1,139 @@
+{
+  "$schema": "https://design-tokens.github.io/community-group/format/",
+  "$description": "Type-scale template. Fluid clamp() expressions (Utopia-style, 320->1440 viewport) plus a variable-font axis -> voice-register -> CSS variable mapping. Compiled alongside tokens.json by ../sd.config.mjs.",
+
+  "primitive": {
+    "font": {
+      "family": {
+        "$type": "fontFamily",
+        "display": { "$value": "Fraunces, Georgia, serif", "$description": "Variable display face. opsz + SOFT + wght axes carry voice." },
+        "body":    { "$value": "Inter, system-ui, sans-serif", "$description": "Variable body face. opsz + wght axes." },
+        "mono":    { "$value": "'Recursive Mono', ui-monospace, monospace", "$description": "Variable mono. MONO + CASL axes." }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "regular":  { "$value": 400 },
+        "medium":   { "$value": 500 },
+        "semibold": { "$value": 600 },
+        "bold":     { "$value": 700 }
+      },
+      "leading": {
+        "$type": "number",
+        "tight":   { "$value": 1.1,  "$description": "Display / headlines." },
+        "snug":    { "$value": 1.25, "$description": "Subheads." },
+        "normal":  { "$value": 1.5,  "$description": "Body copy." },
+        "relaxed": { "$value": 1.7,  "$description": "Long-form reading." }
+      },
+      "tracking": {
+        "$type": "dimension",
+        "tight":  { "$value": "-0.02em" },
+        "normal": { "$value": "0em" },
+        "wide":   { "$value": "0.04em" }
+      }
+    }
+  },
+
+  "semantic": {
+    "type": {
+      "$type": "dimension",
+      "$description": "Fluid type scale. clamp(min, preferred, max). Min @320px, max @1440px viewport. Ratio ~1.25 (major third) at large end, ~1.2 at small end so display compresses on mobile instead of breaking layout.",
+      "caption":  { "$value": "clamp(0.75rem, 0.71rem + 0.18vw, 0.875rem)", "$description": "12 -> 14px. Captions, labels." },
+      "body":     { "$value": "clamp(1rem, 0.95rem + 0.23vw, 1.125rem)",     "$description": "16 -> 18px. Body copy." },
+      "lead":     { "$value": "clamp(1.125rem, 1.04rem + 0.41vw, 1.375rem)", "$description": "18 -> 22px. Intro / lead paragraph." },
+      "heading":  { "$value": "clamp(1.5rem, 1.32rem + 0.91vw, 2rem)",       "$description": "24 -> 32px. Section headings (h3/h4)." },
+      "title":    { "$value": "clamp(2rem, 1.64rem + 1.82vw, 3rem)",         "$description": "32 -> 48px. Page titles (h2)." },
+      "display":  { "$value": "clamp(2.5rem, 1.86rem + 3.18vw, 4.5rem)",     "$description": "40 -> 72px. Hero display (h1). opsz drives optical compensation." }
+    }
+  },
+
+  "axes": {
+    "$description": "Variable-font axis -> voice register -> CSS variable. A brand rule, not just a font choice: each emotional register is a deterministic set of axis values, exposed as one custom property the implementer sets at the element level.",
+    "fraunces": {
+      "opsz": {
+        "$type": "number",
+        "$description": "Optical size 9..144. Track to rendered px so display compensates automatically.",
+        "register": {
+          "ui":      { "$value": 12,  "cssVar": "--font-display-opsz", "use": "Small UI labels in the display face." },
+          "body":    { "$value": 28,  "cssVar": "--font-display-opsz", "use": "Subheads." },
+          "display": { "$value": 96,  "cssVar": "--font-display-opsz", "use": "Hero headline; max optical openness." }
+        }
+      },
+      "SOFT": {
+        "$type": "number",
+        "$description": "Softness 0..100. Emotional register: 0 = compliance/legal/precise, 100 = warmth/conversion.",
+        "register": {
+          "precise":    { "$value": 0,   "cssVar": "--font-display-soft", "use": "Legal, compliance, fine print." },
+          "neutral":    { "$value": 40,  "cssVar": "--font-display-soft", "use": "Default editorial voice." },
+          "warm":       { "$value": 80,  "cssVar": "--font-display-soft", "use": "Conversion moments, hero copy." },
+          "expressive": { "$value": 100, "cssVar": "--font-display-soft", "use": "Brand peak / campaign headlines." }
+        }
+      },
+      "wght": {
+        "$type": "number",
+        "$description": "Weight 100..900.",
+        "register": {
+          "light":    { "$value": 340, "cssVar": "--font-display-wght", "use": "Airy large display." },
+          "regular":  { "$value": 400, "cssVar": "--font-display-wght", "use": "Default." },
+          "semibold": { "$value": 600, "cssVar": "--font-display-wght", "use": "Emphasis headings." }
+        }
+      }
+    },
+    "recursive": {
+      "CASL": {
+        "$type": "number",
+        "$description": "Casual 0..1. 0 = linear/technical, 1 = casual/handwritten warmth.",
+        "register": {
+          "technical": { "$value": 0,   "cssVar": "--font-mono-casl", "use": "Code, data, technical UI." },
+          "friendly":  { "$value": 0.5, "cssVar": "--font-mono-casl", "use": "Inline callouts, friendly labels." }
+        }
+      },
+      "MONO": {
+        "$type": "number",
+        "$description": "Monospace 0..1. 0 = proportional (Sans), 1 = monospaced (Mono).",
+        "register": {
+          "prose": { "$value": 0, "cssVar": "--font-mono-mono", "use": "Proportional sans usage of Recursive." },
+          "code":  { "$value": 1, "cssVar": "--font-mono-mono", "use": "Tabular / code blocks." }
+        }
+      }
+    }
+  },
+
+  "component": {
+    "text": {
+      "$description": "Composite type styles. Reference semantic sizes + primitive family/weight/leading. The implementer applies one class per slot.",
+      "hero": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{primitive.font.family.display}",
+          "fontSize": "{semantic.type.display}",
+          "fontWeight": "{primitive.font.weight.semibold}",
+          "lineHeight": "{primitive.font.leading.tight}",
+          "letterSpacing": "{primitive.font.tracking.tight}"
+        },
+        "$description": "Hero h1. Pair with --font-display-opsz:96 --font-display-soft:80."
+      },
+      "body": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{primitive.font.family.body}",
+          "fontSize": "{semantic.type.body}",
+          "fontWeight": "{primitive.font.weight.regular}",
+          "lineHeight": "{primitive.font.leading.normal}",
+          "letterSpacing": "{primitive.font.tracking.normal}"
+        },
+        "$description": "Default body copy."
+      },
+      "code": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{primitive.font.family.mono}",
+          "fontSize": "{semantic.type.caption}",
+          "fontWeight": "{primitive.font.weight.regular}",
+          "lineHeight": "{primitive.font.leading.normal}",
+          "letterSpacing": "{primitive.font.tracking.normal}"
+        },
+        "$description": "Code / tabular. Pair with --font-mono-mono:1 --font-mono-casl:0."
+      }
+    }
+  }
+}
